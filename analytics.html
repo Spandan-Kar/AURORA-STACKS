@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuroraStacks Library OS - Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <style>
+        :root {
+            --dark-bg: #1a1a2e;
+            --dark-card: rgba(46, 39, 66, 0.7);
+            --dark-text: #e0e0e0;
+            --dark-accent: #e94560;
+            --light-bg: #f5f7fa;
+            --light-card: rgba(255, 255, 255, 0.6);
+            --light-text: #1a1a2e;
+            --light-accent: #3b5998;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.18);
+            --shadow-dark: 0 4px 30px rgba(0, 0, 0, 0.5);
+            --blur: 10px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: var(--dark-text);
+            background: linear-gradient(135deg, #1a1a2e 0%, #3a325d 100%);
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        body.light-mode {
+            color: var(--light-text);
+            background: linear-gradient(135deg, #e0e7ff 0%, #c4d7e0 100%);
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border-radius: 15px;
+            border: var(--glass-border);
+            padding: 25px;
+            box-shadow: var(--shadow-dark);
+            background-color: var(--dark-card);
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        body.light-mode .glass-card {
+            background-color: var(--light-card);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .nav-bar a {
+            color: var(--dark-text);
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        body.light-mode .nav-bar a {
+            color: var(--light-text);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-bar a:hover, .nav-bar a.active {
+            background-color: var(--dark-accent);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-container {
+            height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chart-container canvas {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .widget-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .widget-list li {
+            padding: 10px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-mode .widget-list li {
+             border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .glow-text {
+            color: var(--dark-accent);
+            text-shadow: 0 0 5px rgba(233, 69, 96, 0.7);
+        }
+
+        .toggle-switch {
+            /* Same as index.html */
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            /* Same as index.html */
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            /* Same as index.html */
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            /* Same as index.html */
+            background-color: var(--dark-accent);
+        }
+
+        body.light-mode input:checked + .slider {
+            /* Same as index.html */
+            background-color: var(--light-accent);
+        }
+
+        input:checked + .slider:before {
+            /* Same as index.html */
+            transform: translateX(26px);
+        }
+
+        @media (max-width: 900px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-content">
+    <div class="header">
+        <h1>📈 System Analytics</h1>
+        <label class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="nav-bar glass-card">
+        <a href="index.html">Dashboard</a>
+        <a href="books.html">Manage Books</a>
+        <a href="add_book.html">Add Book</a>
+        <a href="issue.html">Issue/Return</a>
+        <a href="analytics.html" class="active">Analytics</a>
+        <a href="users.html">Users</a>
+        <a href="settings.html">Settings</a>
+    </div>
+
+    <div class="analytics-grid">
+        <div class="glass-card">
+            <h2>Genre Distribution</h2>
+            <div class="chart-container">
+                <canvas id="genreChart"></canvas>
+            </div>
+        </div>
+        <div class="glass-card">
+            <h2>Borrowing Trends (Last 7 Days)</h2>
+            <div class="chart-container">
+                <canvas id="borrowingChart"></canvas>
+            </div>
+        </div>
+        <div class="glass-card">
+            <h2>Top 5 Most Borrowed Books</h2>
+            <div class="chart-container">
+                <ul class="widget-list" id="mostBorrowedList">
+                    <li>Loading...</li>
+                </ul>
+            </div>
+        </div>
+        <div class="glass-card">
+            <h2>User Activity</h2>
+            <div class="chart-container">
+                <canvas id="userActivityChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY_BOOKS = 'aslo_books';
+    const STORAGE_KEY_ISSUES = 'aslo_issues';
+    const STORAGE_KEY_USERS = 'aslo_users';
+    const STORAGE_KEY_MODE = 'aslo_mode';
+
+    function getBooks() { return JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKS) || '[]'); }
+    function getIssues() { return JSON.parse(localStorage.getItem(STORAGE_KEY_ISSUES) || '[]'); }
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '[]'); }
+
+    const CHART_COLORS = [
+        '#e94560', '#5680E9', '#84CEEB', '#A6C5B5', '#FFC154', 
+        '#4BC0C0', '#F37735', '#9966FF', '#FF6384', '#36A2EB'
+    ];
+
+    function setupTheme() {
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const currentMode = localStorage.getItem(STORAGE_KEY_MODE) || 'dark';
+
+        if (currentMode === 'light') {
+            document.body.classList.add('light-mode');
+            darkModeToggle.checked = true;
+        }
+
+        darkModeToggle.addEventListener('change', () => {
+            if (darkModeToggle.checked) {
+                document.body.classList.add('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'light');
+            } else {
+                document.body.classList.remove('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'dark');
+            }
+            // Re-render charts on theme change for color update
+            renderAnalytics();
+        });
+    }
+
+    function generateGenreData(books) {
+        const counts = {};
+        books.forEach(book => {
+            counts[book.genre] = (counts[book.genre] || 0) + 1;
+        });
+        
+        const labels = Object.keys(counts);
+        const data = Object.values(counts);
+
+        return { labels, data };
+    }
+
+    function generateBorrowingTrendData(issues) {
+        const days = 7;
+        const trendData = {};
+        const labels = [];
+        const today = new Date();
+
+        for (let i = days - 1; i >= 0; i--) {
+            const date = new Date(today);
+            date.setDate(today.getDate() - i);
+            const dateStr = date.toISOString().split('T')[0];
+            labels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+            trendData[dateStr] = 0;
+        }
+
+        issues.filter(i => i.status === 'issued').forEach(issue => {
+            const issueDateStr = issue.issueDate;
+            if (issueDateStr in trendData) {
+                trendData[issueDateStr] += 1;
+            }
+        });
+
+        const data = Object.values(trendData);
+        return { labels, data };
+    }
+
+    function generateTopBorrowedData(issues, books) {
+        const borrowCount = {};
+        issues.filter(i => i.status === 'returned').forEach(issue => {
+            borrowCount[issue.bookId] = (borrowCount[issue.bookId] || 0) + 1;
+        });
+
+        const sortedBooks = Object.keys(borrowCount)
+            .sort((a, b) => borrowCount[b] - borrowCount[a])
+            .slice(0, 5)
+            .map(bookId => {
+                const book = books.find(b => b.id == bookId);
+                return { title: book ? book.title : 'Unknown Book', count: borrowCount[bookId] };
+            });
+
+        return sortedBooks;
+    }
+
+    function renderAnalytics() {
+        const books = getBooks();
+        const issues = getIssues();
+        const users = getUsers();
+        const isLightMode = document.body.classList.contains('light-mode');
+        const fontColor = isLightMode ? 'var(--light-text)' : 'var(--dark-text)';
+
+        // 1. Genre Chart
+        const genreData = generateGenreData(books);
+        new Chart(document.getElementById('genreChart'), {
+            type: 'pie',
+            data: {
+                labels: genreData.labels,
+                datasets: [{
+                    data: genreData.data,
+                    backgroundColor: CHART_COLORS,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: fontColor } },
+                    title: { display: false }
+                }
+            }
+        });
+
+        // 2. Borrowing Trend Chart
+        const trendData = generateBorrowingTrendData(issues);
+        new Chart(document.getElementById('borrowingChart'), {
+            type: 'bar',
+            data: {
+                labels: trendData.labels,
+                datasets: [{
+                    label: 'Books Issued',
+                    data: trendData.data,
+                    backgroundColor: CHART_COLORS[1],
+                    borderColor: CHART_COLORS[1],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: fontColor } },
+                    x: { ticks: { color: fontColor } }
+                },
+                plugins: {
+                    legend: { labels: { color: fontColor } },
+                    title: { display: false }
+                }
+            }
+        });
+
+        // 3. Top Borrowed List
+        const topBooks = generateTopBorrowedData(issues, books);
+        const listElement = document.getElementById('mostBorrowedList');
+        listElement.innerHTML = '';
+        topBooks.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span class="glow-text">${index + 1}.</span> <strong>${item.title}</strong> - ${item.count} issues`;
+            listElement.appendChild(li);
+        });
+
+        // 4. User Activity Chart (Simple Issued vs Returned)
+        const issuedCount = issues.filter(i => i.status === 'issued').length;
+        const returnedCount = issues.filter(i => i.status === 'returned').length;
+        new Chart(document.getElementById('userActivityChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Currently Issued', 'Returned'],
+                datasets: [{
+                    data: [issuedCount, returnedCount],
+                    backgroundColor: [CHART_COLORS[0], CHART_COLORS[3]],
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: fontColor } },
+                    title: { display: false }
+                }
+            }
+        });
+    }
+
+    function setupHammerJS() {
+        const myElement = document.getElementById('main-content');
+        const mc = new Hammer(myElement);
+
+        mc.on("swipeleft", function(ev) {
+            window.location.href = 'users.html';
+        });
+
+        mc.on("swiperight", function(ev) {
+            window.location.href = 'issue.html';
+        });
+    }
+
+    setupTheme();
+    renderAnalytics();
+    setupHammerJS();
+</script>
+</body>
+</html>

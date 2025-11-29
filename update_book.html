@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuroraStacks Library OS - Edit Book</title>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <style>
+        :root {
+            --dark-bg: #1a1a2e;
+            --dark-card: rgba(46, 39, 66, 0.7);
+            --dark-text: #e0e0e0;
+            --dark-accent: #e94560;
+            --light-bg: #f5f7fa;
+            --light-card: rgba(255, 255, 255, 0.6);
+            --light-text: #1a1a2e;
+            --light-accent: #3b5998;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.18);
+            --shadow-dark: 0 4px 30px rgba(0, 0, 0, 0.5);
+            --blur: 10px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: var(--dark-text);
+            background: linear-gradient(135deg, #1a1a2e 0%, #3a325d 100%);
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        body.light-mode {
+            color: var(--light-text);
+            background: linear-gradient(135deg, #e0e7ff 0%, #c4d7e0 100%);
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border-radius: 15px;
+            border: var(--glass-border);
+            padding: 25px;
+            box-shadow: var(--shadow-dark);
+            background-color: var(--dark-card);
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        body.light-mode .glass-card {
+            background-color: var(--light-card);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .nav-bar a {
+            color: var(--dark-text);
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        body.light-mode .nav-bar a {
+            color: var(--light-text);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-bar a:hover {
+            background-color: var(--dark-accent);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-grid > div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        input, textarea, select {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--dark-text);
+            font-size: 1em;
+            transition: var(--transition);
+        }
+
+        body.light-mode input, body.light-mode textarea, body.light-mode select {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--light-text);
+        }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            background-color: #5680E9;
+            color: white;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(86, 128, 233, 0.4);
+        }
+
+        #deleteButton {
+            background-color: var(--dark-accent);
+            margin-left: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        #statusMessage {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #4CAF50;
+            color: white;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--dark-accent);
+        }
+
+        body.light-mode input:checked + .slider {
+            background-color: var(--light-accent);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-content">
+    <div class="header">
+        <h1>✏️ Edit Book Details</h1>
+        <label class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="nav-bar glass-card">
+        <a href="index.html">Dashboard</a>
+        <a href="books.html" class="active">Manage Books</a>
+        <a href="add_book.html">Add Book</a>
+        <a href="issue.html">Issue/Return</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="users.html">Users</a>
+        <a href="settings.html">Settings</a>
+    </div>
+
+    <div class="glass-card">
+        <h2 id="bookIdDisplay"></h2>
+        <form id="editBookForm">
+            <div class="form-grid">
+                <div>
+                    <label for="title">Title</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div>
+                    <label for="author">Author</label>
+                    <input type="text" id="author" required>
+                </div>
+                <div>
+                    <label for="isbn">ISBN</label>
+                    <input type="text" id="isbn" required>
+                </div>
+                <div>
+                    <label for="genre">Genre (Category)</label>
+                    <select id="genre" required></select>
+                </div>
+                <div>
+                    <label for="year">Year</label>
+                    <input type="number" id="year" required>
+                </div>
+                <div>
+                    <label for="totalCopies">Total Copies (Must be $\ge$ Issued)</label>
+                    <input type="number" id="totalCopies" min="1" required>
+                </div>
+                <div>
+                    <label for="language">Language</label>
+                    <input type="text" id="language" required>
+                </div>
+                <div>
+                    <label for="tags">Tags (Comma separated)</label>
+                    <input type="text" id="tags">
+                </div>
+                <div class="full-width">
+                    <label for="coverUrl">Cover Image URL</label>
+                    <input type="url" id="coverUrl">
+                </div>
+                <div class="full-width">
+                    <label for="description">Description</label>
+                    <textarea id="description" required></textarea>
+                </div>
+            </div>
+            <button type="submit">Update Book</button>
+            <button type="button" id="deleteButton">Delete Book</button>
+        </form>
+        <div id="statusMessage"></div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY_BOOKS = 'aslo_books';
+    const STORAGE_KEY_MODE = 'aslo_mode';
+    const BOOK_ID_TO_EDIT = localStorage.getItem('aslo_edit_book_id');
+    let currentBook = null;
+
+    const categories = [
+        'Computer Science Engineering', 'Electrical Engineering', 'Electronics & Communication',
+        'Ayurvedic Sciences', 'Yoga & Wellness', 'Magazines', 'High-level Programming Books',
+        'Fiction', 'Non-fiction'
+    ];
+
+    function getBooks() {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKS) || '[]');
+    }
+
+    function saveBooks(books) {
+        localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(books));
+    }
+
+    function populateGenreSelect() {
+        const select = document.getElementById('genre');
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            select.appendChild(option);
+        });
+    }
+
+    function loadBookData() {
+        if (!BOOK_ID_TO_EDIT) {
+            showMessage('Error: No book selected for editing.', '#ff0000');
+            return;
+        }
+
+        const books = getBooks();
+        currentBook = books.find(b => b.id == BOOK_ID_TO_EDIT);
+
+        if (!currentBook) {
+            showMessage(`Error: Book with ID ${BOOK_ID_TO_EDIT} not found.`, '#ff0000');
+            return;
+        }
+
+        document.getElementById('bookIdDisplay').textContent = `Book ID: ${currentBook.id}`;
+        document.getElementById('title').value = currentBook.title;
+        document.getElementById('author').value = currentBook.author;
+        document.getElementById('isbn').value = currentBook.isbn;
+        document.getElementById('genre').value = currentBook.genre;
+        document.getElementById('year').value = currentBook.year;
+        document.getElementById('totalCopies').value = currentBook.totalCopies;
+        document.getElementById('language').value = currentBook.language;
+        document.getElementById('tags').value = currentBook.tags;
+        document.getElementById('coverUrl').value = currentBook.coverUrl;
+        document.getElementById('description').value = currentBook.description;
+
+        // Set minimum copies to ensure it's not less than currently issued
+        document.getElementById('totalCopies').min = currentBook.issuedCopies;
+    }
+
+    function handleUpdate(event) {
+        event.preventDefault();
+        if (!currentBook) return;
+
+        const books = getBooks();
+        const bookIndex = books.findIndex(b => b.id === currentBook.id);
+
+        if (bookIndex === -1) {
+            showMessage('Error: Book data corrupted or removed.', '#ff0000');
+            return;
+        }
+
+        const newTotalCopies = parseInt(document.getElementById('totalCopies').value);
+        if (newTotalCopies < currentBook.issuedCopies) {
+            showMessage(`Error: Total copies cannot be less than issued copies (${currentBook.issuedCopies}).`, '#ff0000');
+            return;
+        }
+
+        // Calculate new available copies based on issued copies
+        const availableCopiesChange = newTotalCopies - currentBook.totalCopies;
+        
+        books[bookIndex].title = document.getElementById('title').value.trim();
+        books[bookIndex].author = document.getElementById('author').value.trim();
+        books[bookIndex].genre = document.getElementById('genre').value;
+        books[bookIndex].year = parseInt(document.getElementById('year').value);
+        books[bookIndex].isbn = document.getElementById('isbn').value.trim();
+        books[bookIndex].language = document.getElementById('language').value.trim();
+        books[bookIndex].tags = document.getElementById('tags').value.trim();
+        books[bookIndex].coverUrl = document.getElementById('coverUrl').value.trim();
+        books[bookIndex].description = document.getElementById('description').value.trim();
+        books[bookIndex].totalCopies = newTotalCopies;
+        books[bookIndex].availableCopies += availableCopiesChange;
+        
+        saveBooks(books);
+        showMessage(`Book '${books[bookIndex].title}' successfully updated.`, '#4CAF50');
+        // Update currentBook object to reflect changes
+        currentBook = books[bookIndex];
+        loadBookData();
+    }
+
+    function handleDelete() {
+        if (!currentBook) return;
+        if (!confirm(`Are you sure you want to permanently delete '${currentBook.title}'? This action cannot be undone.`)) return;
+
+        const books = getBooks();
+        const updatedBooks = books.filter(b => b.id !== currentBook.id);
+        
+        saveBooks(updatedBooks);
+        localStorage.removeItem('aslo_edit_book_id'); // Clear flag
+        
+        alert(`Book '${currentBook.title}' deleted successfully.`);
+        window.location.href = 'books.html'; 
+    }
+
+    function showMessage(message, color) {
+        const msgElement = document.getElementById('statusMessage');
+        msgElement.textContent = message;
+        msgElement.style.backgroundColor = color;
+        msgElement.style.display = 'block';
+        msgElement.style.opacity = '1';
+        setTimeout(() => {
+            msgElement.style.opacity = '0';
+            setTimeout(() => {
+                msgElement.style.display = 'none';
+            }, 500);
+        }, 3000);
+    }
+
+    function setupTheme() {
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const currentMode = localStorage.getItem(STORAGE_KEY_MODE) || 'dark';
+
+        if (currentMode === 'light') {
+            document.body.classList.add('light-mode');
+            darkModeToggle.checked = true;
+        }
+
+        darkModeToggle.addEventListener('change', () => {
+            if (darkModeToggle.checked) {
+                document.body.classList.add('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'light');
+            } else {
+                document.body.classList.remove('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'dark');
+            }
+        });
+    }
+
+    function setupHammerJS() {
+        const myElement = document.getElementById('main-content');
+        const mc = new Hammer(myElement);
+
+        mc.on("swipeleft", function(ev) {
+            window.location.href = 'issue.html';
+        });
+
+        mc.on("swiperight", function(ev) {
+            window.location.href = 'books.html';
+        });
+    }
+
+    populateGenreSelect();
+    loadBookData();
+    document.getElementById('editBookForm').addEventListener('submit', handleUpdate);
+    document.getElementById('deleteButton').addEventListener('click', handleDelete);
+    setupTheme();
+    setupHammerJS();
+</script>
+</body>
+</html>

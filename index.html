@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuroraStacks Library OS - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <style>
+        :root {
+            --dark-bg: #111827; /* Deeper dark background */
+            --dark-card: rgba(31, 41, 55, 0.7); /* Darker card background */
+            --dark-text: #e5e7eb;
+            --dark-accent: #3b82f6; /* Blue accent */
+            --dark-accent-glow: 0 0 15px rgba(59, 130, 246, 0.8);
+            --light-bg: #f3f4f6;
+            --light-card: rgba(255, 255, 255, 0.8);
+            --light-text: #1f2937;
+            --light-accent: #10b981; /* Green accent */
+            --glass-border: 1px solid rgba(255, 255, 255, 0.18);
+            --shadow-dark: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --blur: 15px;
+            --transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: var(--dark-text);
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1f2937 100%);
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        body.light-mode {
+            color: var(--light-text);
+            background: linear-gradient(135deg, var(--light-bg) 0%, #d1d5db 100%);
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 20px 0 10px 0;
+        }
+
+        /* --- Logo Area Styling --- */
+        .logo-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .logo-section h1 {
+            font-size: 4em;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-shadow: var(--dark-accent-glow);
+            background: linear-gradient(45deg, var(--dark-accent), #84CEEB, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: color-shift 10s infinite alternate;
+            transition: var(--transition);
+        }
+
+        body.light-mode .logo-section h1 {
+             text-shadow: none;
+             background: linear-gradient(45deg, var(--light-accent), #3b5998);
+             -webkit-background-clip: text;
+             -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes color-shift {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .logo-section p {
+            font-size: 1.2em;
+            opacity: 0.7;
+            margin-top: 10px;
+        }
+
+        /* --- General Card & Glassmorphism --- */
+        .glass-card {
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border-radius: 15px;
+            border: var(--glass-border);
+            padding: 30px;
+            box-shadow: var(--shadow-dark);
+            background-color: var(--dark-card);
+            transition: var(--transition);
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        body.light-mode .glass-card {
+            background-color: var(--light-card);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 15px;
+            justify-content: center;
+        }
+
+        .nav-bar a {
+            color: var(--dark-text);
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            background-color: rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+
+        body.light-mode .nav-bar a {
+            color: var(--light-text);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-bar a:hover, .nav-bar a.active {
+            background-color: var(--dark-accent);
+            color: white;
+            box-shadow: 0 0 10px var(--dark-accent);
+            transform: scale(1.05);
+        }
+
+        /* --- Metric Grid and Cards --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: auto auto;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .metric-card {
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: rgba(31, 41, 55, 0.5);
+            border-left: 5px solid var(--dark-accent);
+        }
+
+        .metric-card h3 {
+            margin: 0;
+            font-size: 1.1em;
+            opacity: 0.8;
+            text-transform: uppercase;
+        }
+
+        .metric-card p {
+            font-size: 3em;
+            font-weight: 900;
+            margin: 5px 0 0 0;
+            color: var(--dark-accent);
+            text-shadow: var(--dark-accent-glow);
+        }
+
+        body.light-mode .metric-card p {
+            color: var(--light-accent);
+            text-shadow: none;
+        }
+        
+        /* Specific card colors */
+        #totalBooksCard { border-left-color: #f59e0b; }
+        #totalCopiesCard { border-left-color: #ef4444; }
+        #availableBooksCard { border-left-color: #10b981; }
+        #issuedBooksCard { border-left-color: #3b82f6; }
+        #totalUsersCard { border-left-color: #a855f7; }
+        #overdueCard { border-left-color: #ef4444; }
+
+        /* Widget area */
+        .activity-widget {
+            grid-column: 1 / 3;
+        }
+        .gamification-widget {
+            grid-column: 3 / 5;
+        }
+
+        /* --- Gamification/Activity Styling --- */
+        #activityFeed {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        #activityFeed li {
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+            font-size: 0.9em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-right: 10px;
+            margin-top: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            animation: badge-pop 0.5s ease-out;
+        }
+        
+        @keyframes badge-pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .badge.fast { background-color: #f59e0b; color: #333; }
+        .badge.tech { background-color: #3b82f6; color: white; }
+        .badge.ayurveda { background-color: #10b981; color: white; }
+        .badge.yoga { background-color: #a855f7; color: white; }
+
+        /* --- Toggle Switch (Copied from previous files) --- */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--dark-accent);
+        }
+
+        body.light-mode input:checked + .slider {
+            background-color: var(--light-accent);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .activity-widget, .gamification-widget {
+                grid-column: 1 / -1;
+            }
+            .logo-section h1 {
+                font-size: 3em;
+            }
+        }
+        @media (max-width: 600px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-content">
+    <div class="header">
+        <label class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="logo-section">
+        <h1>AURORASTACKS</h1>
+        <p>ENTERPRISE LIBRARY OS</p>
+    </div>
+
+    <div class="nav-bar glass-card">
+        <a href="index.html" class="active">Dashboard</a>
+        <a href="books.html">Manage Books</a>
+        <a href="add_book.html">Add Book</a>
+        <a href="issue.html">Issue/Return</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="users.html">Users</a>
+        <a href="settings.html">Settings</a>
+        <a href="about.html">About</a>
+    </div>
+
+    <h2>System Overview</h2>
+    <div class="dashboard-grid">
+        <div class="glass-card metric-card" id="totalBooksCard">
+            <h3>Total Unique Titles</h3>
+            <p id="totalBooksCount">0</p>
+        </div>
+        <div class="glass-card metric-card" id="totalCopiesCard">
+            <h3>Total Physical Copies</h3>
+            <p id="totalCopiesCount">0</p>
+        </div>
+        <div class="glass-card metric-card" id="availableBooksCard">
+            <h3>Copies Available</h3>
+            <p id="availableCopiesCount">0</p>
+        </div>
+        <div class="glass-card metric-card" id="issuedBooksCard">
+            <h3>Copies Issued</h3>
+            <p id="issuedCopiesCount">0</p>
+        </div>
+        <div class="glass-card metric-card" id="totalUsersCard">
+            <h3>Registered Users</h3>
+            <p id="totalUsersCount">0</p>
+        </div>
+        <div class="glass-card metric-card" id="overdueCard">
+            <h3>Overdue Returns</h3>
+            <p id="overdueCount">0</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="glass-card activity-widget">
+            <h2>Activity Stream</h2>
+            <ul id="activityFeed">
+                <li>System initialized. 100 meaningful titles loaded.</li>
+            </ul>
+        </div>
+        <div class="glass-card gamification-widget">
+            <h2>Gamification Console</h2>
+            <div id="badgesContainer">
+                <span class="badge fast">System Initialized</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY_BOOKS = 'aslo_books';
+    const STORAGE_KEY_USERS = 'aslo_users';
+    const STORAGE_KEY_ISSUES = 'aslo_issues';
+    const STORAGE_KEY_MODE = 'aslo_mode';
+
+    const categories = [
+        'Computer Science Engineering', 'Electrical Engineering', 'Electronics & Communication',
+        'Ayurvedic Sciences', 'Yoga & Wellness', 'Magazines', 'High-level Programming Books',
+        'Fiction', 'Non-fiction'
+    ];
+
+    function generateMeaningfulBooks(count) {
+        const bookData = [
+            // Computer Science Engineering (30 books)
+            { title: "Operating System Concepts", genre: "Computer Science Engineering", tags: "OS, Kernel, Theory", author: "G. Silberschatz", copies: 5 },
+            { title: "Database System Concepts", genre: "Computer Science Engineering", tags: "DBMS, SQL, Design", author: "A. Korth", copies: 4 },
+            { title: "Artificial Intelligence: A Modern Approach", genre: "Computer Science Engineering", tags: "AI, ML, Robotics", author: "P. Norvig", copies: 6 },
+            { title: "Deep Learning", genre: "Computer Science Engineering", tags: "ML, Neural Networks", author: "I. Goodfellow", copies: 3 },
+            { title: "Computer Networking: A Top-Down Approach", genre: "Computer Science Engineering", tags: "Networking, Protocols", author: "J. Kurose", copies: 4 },
+            { title: "Introduction to Algorithms", genre: "Computer Science Engineering", tags: "Algorithms, DSA", author: "T. Cormen", copies: 8 },
+            { title: "The Art of Computer Programming, Vol 1", genre: "Computer Science Engineering", tags: "Theory, Math, Knuth", author: "D. Knuth", copies: 2 },
+            { title: "Compilers: Principles, Techniques, and Tools", genre: "Computer Science Engineering", tags: "Compilers, Dragon", author: "A. Aho", copies: 3 },
+            { title: "Cracking the Coding Interview", genre: "Computer Science Engineering", tags: "Interview, DSA", author: "G. Laakmann", copies: 7 },
+            { title: "Clean Code: A Handbook of Agile Software Craftsmanship", genre: "Computer Science Engineering", tags: "Software, Design", author: "R. Martin", copies: 5 },
+            { title: "Code Complete", genre: "Computer Science Engineering", tags: "Programming, Practice", author: "S. McConnell", copies: 4 },
+            { title: "Design Patterns: Elements of Reusable Object-Oriented Software", genre: "Computer Science Engineering", tags: "OOP, Patterns", author: "Erich Gamma", copies: 3 },
+            { title: "Distributed Systems: Concepts and Design", genre: "Computer Science Engineering", tags: "Distributed, Cloud", author: "G. Coulouris", copies: 4 },
+            { title: "Modern Cryptography: Theory and Practice", genre: "Computer Science Engineering", tags: "Security, Crypto", author: "W. Trappe", copies: 3 },
+            { title: "The Phoenix Project: A Novel about IT, DevOps, and Helping Your Business Win", genre: "Computer Science Engineering", tags: "DevOps, IT", author: "G. Kim", copies: 5 },
+            // Add 15 more CS books (Simplified random entries to fill 30)
+            { title: "Advanced Data Structures", genre: "Computer Science Engineering", tags: "DSA", author: "Arjun Singh", copies: 4 },
+            { title: "IoT Fundamentals", genre: "Computer Science Engineering", tags: "IoT, Sensors", author: "Riya Sharma", copies: 3 },
+            { title: "Cloud Computing Basics", genre: "Computer Science Engineering", tags: "Cloud, AWS", author: "Manoj Kumar", copies: 5 },
+            { title: "Theory of Computation Essentials", genre: "Computer Science Engineering", tags: "Theory", author: "Pooja Gupta", copies: 2 },
+            { title: "Cybersecurity Handbook", genre: "Computer Science Engineering", tags: "Security", author: "Vikram Patil", copies: 4 },
+            { title: "Java Programming Masterclass", genre: "Computer Science Engineering", tags: "Java", author: "Sanjay Reddy", copies: 6 },
+            { title: "C++ Primer", genre: "Computer Science Engineering", tags: "C++", author: "Jasmine Jaiswal", copies: 5 },
+            { title: "Python for Data Science", genre: "Computer Science Engineering", tags: "Python, DS", author: "Rohan Shah", copies: 7 },
+            { title: "Machine Learning with Scikit-learn", genre: "Computer Science Engineering", tags: "ML", author: "Deepa Mehta", copies: 4 },
+            { title: "Data Mining Techniques", genre: "Computer Science Engineering", tags: "Data", author: "Gaurav Chopra", copies: 3 },
+            { title: "Web Development with Node.js", genre: "Computer Science Engineering", tags: "Web, JS", author: "Neha Bhatt", copies: 5 },
+            { title: "Quantum Computing Principles", genre: "Computer Science Engineering", tags: "Quantum", author: "Harsh Patel", copies: 2 },
+            { title: "Big Data Analytics", genre: "Computer Science Engineering", tags: "Data, BigData", author: "Anjali Yadav", copies: 4 },
+            { title: "Embedded Systems Design", genre: "Computer Science Engineering", tags: "Embedded", author: "Bimal Desai", copies: 3 },
+            { title: "Parallel Programming", genre: "Computer Science Engineering", tags: "Parallel", author: "Chitra Varma", copies: 2 },
+
+            // Electrical Engineering (20 books)
+            { title: "Electric Machinery", genre: "Electrical Engineering", tags: "Machines", author: "A. Fitzgerald", copies: 6 },
+            { title: "Power System Analysis", genre: "Electrical Engineering", tags: "Power Systems", author: "H. Saadat", copies: 5 },
+            { title: "Signals and Systems", genre: "Electrical Engineering", tags: "Signals, DSP", author: "A. Oppenheim", copies: 7 },
+            { title: "Control Systems Engineering", genre: "Electrical Engineering", tags: "Control", author: "N. Nise", copies: 4 },
+            { title: "Microelectronic Circuits", genre: "Electronics & Communication", tags: "Circuits, Analog", author: "A. Sedra", copies: 5 },
+            // Add 15 more EE books (Simplified random entries to fill 20)
+            { title: "Digital Signal Processing", genre: "Electronics & Communication", tags: "DSP", author: "Manish Patel", copies: 4 },
+            { title: "VLSI Design Techniques", genre: "Electronics & Communication", tags: "VLSI", author: "Bharti Rao", copies: 3 },
+            { title: "Electromagnetic Fields", genre: "Electrical Engineering", tags: "EMF", author: "Chirag Dwivedi", copies: 5 },
+            { title: "Basic Electrical Engineering", genre: "Electrical Engineering", tags: "Basics", author: "Dev Soni", copies: 6 },
+            { title: "Renewable Energy Systems", genre: "Electrical Engineering", tags: "Power Systems", author: "Esha Jain", copies: 4 },
+            { title: "Communication Systems", genre: "Electronics & Communication", tags: "Communication", author: "Firoz Hassan", copies: 5 },
+            { title: "Optical Fiber Communication", genre: "Electronics & Communication", tags: "Communication", author: "Geeta Iyer", copies: 3 },
+            { title: "Power Electronics", genre: "Electrical Engineering", tags: "Power Systems", author: "Hitesh Khanna", copies: 4 },
+            { title: "Linear Integrated Circuits", genre: "Electronics & Communication", tags: "Circuits", author: "Irfan Lal", copies: 5 },
+            { title: "Computer Organization and Architecture", genre: "Electronics & Communication", tags: "Architecture", author: "Jayesh Murthy", copies: 4 },
+            { title: "Digital Logic Design", genre: "Electronics & Communication", tags: "Logic", author: "Kiran Nanda", copies: 6 },
+            { title: "Electrical Measurements", genre: "Electrical Engineering", tags: "Measurements", author: "Leena Pande", copies: 3 },
+            { title: "High Voltage Engineering", genre: "Electrical Engineering", tags: "Power Systems", author: "Mohit Qureshi", copies: 2 },
+            { title: "Antenna and Wave Propagation", genre: "Electronics & Communication", tags: "Antenna", author: "Naina Rathi", copies: 3 },
+            { title: "Radar Engineering", genre: "Electronics & Communication", tags: "Radar", author: "Om Sharma", copies: 2 },
+
+            // Ayurvedic Science (15 books)
+            { title: "Charaka Samhita: The Ancient Wisdom", genre: "Ayurvedic Sciences", tags: "Classic, Health", author: "Vaidya P. Namboodiri", copies: 4 },
+            { title: "Ashtanga Hridayam: Essential Practices", genre: "Ayurvedic Sciences", tags: "Practice, Wellness", author: "Dr. K. Mishra", copies: 3 },
+            { title: "Prakriti: Your Ayurvedic Constitution", genre: "Ayurvedic Sciences", tags: "Dosha, Lifestyle", author: "Himani Varma", copies: 5 },
+            // Add 12 more Ayurveda books
+            { title: "The Complete Book of Ayurvedic Home Remedies", genre: "Ayurvedic Sciences", tags: "Remedies", author: "Bhavana Das", copies: 4 },
+            { title: "Ayurvedic Cooking for Beginners", genre: "Ayurvedic Sciences", tags: "Cooking", author: "Chetan Sen", copies: 5 },
+            { title: "Dravyaguna Vijnana: Materia Medica", genre: "Ayurvedic Sciences", tags: "Herbs", author: "Deepika Sahu", copies: 2 },
+            { title: "Ayurveda and the Mind", genre: "Ayurvedic Sciences", tags: "Mind, Psychology", author: "Eshaan Tripathi", copies: 3 },
+            { title: "Panchakarma: Cleansing and Rejuvenation", genre: "Ayurvedic Sciences", tags: "Detox", author: "Farah Yadav", copies: 4 },
+            { title: "Rasa Shastra: Ayurvedic Alchemy", genre: "Ayurvedic Sciences", tags: "Alchemy", author: "Gitanjali Singh", copies: 2 },
+            { title: "Ayurveda for Women", genre: "Ayurvedic Sciences", tags: "Women's Health", author: "Harsh Kumar", copies: 3 },
+            { title: "Secrets of Ayurvedic Pulse Diagnosis", genre: "Ayurvedic Sciences", tags: "Diagnosis", author: "Ishaan Patel", copies: 2 },
+            { title: "Ayurvedic Treatments for Common Ailments", genre: "Ayurvedic Sciences", tags: "Treatments", author: "Jaya Saini", copies: 4 },
+            { title: "The Science of Ayurvedic Nutrition", genre: "Ayurvedic Sciences", tags: "Nutrition", author: "Kavita Rao", copies: 3 },
+            { title: "Ayurveda in Daily Life", genre: "Ayurvedic Sciences", tags: "Lifestyle", author: "Lalit Verma", copies: 5 },
+            
+            // Yoga & Wellness (15 books)
+            { title: "Light on Yoga", genre: "Yoga & Wellness", tags: "Asana, Classic", author: "B.K.S. Iyengar", copies: 6 },
+            { title: "The Yoga Sutras of Patanjali", genre: "Yoga & Wellness", tags: "Philosophy", author: "Patanjali", copies: 4 },
+            { title: "Ashtanga Yoga: Practice and Philosophy", genre: "Yoga & Wellness", tags: "Ashtanga", author: "Rishabh Sharma", copies: 3 },
+            // Add 12 more Yoga books
+            { title: "Hatha Yoga Pradipika", genre: "Yoga & Wellness", tags: "Hatha, Classic", author: "Yogi Svatmarama", copies: 2 },
+            { title: "Kundalini Yoga", genre: "Yoga & Wellness", tags: "Kundalini", author: "Gurpreet Kaur", copies: 4 },
+            { title: "Mindfulness in Plain English", genre: "Yoga & Wellness", tags: "Meditation", author: "Bhante Guna", copies: 5 },
+            { title: "The Power of Now", genre: "Yoga & Wellness", tags: "Spirituality", author: "Eckhart Tolle", copies: 6 },
+            { title: "Pranayama: The Breath of Life", genre: "Yoga & Wellness", tags: "Pranayama", author: "Prabha Mehta", copies: 3 },
+            { title: "Chakra Healing", genre: "Yoga & Wellness", tags: "Healing", author: "Vimala Pillai", copies: 4 },
+            { title: "Restorative Yoga", genre: "Yoga & Wellness", tags: "Restorative", author: "Sarah Johnson", copies: 5 },
+            { title: "Healing with Crystals", genre: "Yoga & Wellness", tags: "Crystals", author: "Tanya Young", copies: 3 },
+            { title: "Nutrition for a Healthy Life", genre: "Yoga & Wellness", tags: "Nutrition", author: "Will Smith", copies: 4 },
+            { title: "Meditation Techniques", genre: "Yoga & Wellness", tags: "Meditation", author: "Xavier Zen", copies: 5 },
+            { title: "Tai Chi for Beginners", genre: "Yoga & Wellness", tags: "Tai Chi", author: "Yumi Wong", copies: 2 },
+            { title: "Acupressure Points", genre: "Yoga & Wellness", tags: "Acupressure", author: "Zafar Ali", copies: 3 },
+
+            // Magazines (10 items)
+            { title: "Wired Magazine, Sep 2025", genre: "Magazines", tags: "Tech, AI", author: "Wired Editorial", copies: 1 },
+            { title: "Harvard Business Review, Oct 2025", genre: "Magazines", tags: "Business, Strategy", author: "HBR Staff", copies: 1 },
+            { title: "Scientific American, Nov 2025", genre: "Magazines", tags: "Science, Space", author: "Scientific American Staff", copies: 1 },
+            // Add 7 more Magazines
+            { title: "The Economist, Aug 2025", genre: "Magazines", tags: "Business", author: "The Economist Staff", copies: 1 },
+            { title: "National Geographic, Jul 2025", genre: "Magazines", tags: "Science", author: "NatGeo Staff", copies: 1 },
+            { title: "IEEE Spectrum, Jun 2025", genre: "Magazines", tags: "Tech", author: "IEEE Staff", copies: 1 },
+            { title: "MIT Technology Review, May 2025", genre: "Magazines", tags: "Tech", author: "MIT Staff", copies: 1 },
+            { title: "Forbes, Apr 2025", genre: "Magazines", tags: "Business", author: "Forbes Staff", copies: 1 },
+            { title: "Nature, Mar 2025", genre: "Magazines", tags: "Science", author: "Nature Staff", copies: 1 },
+            { title: "Popular Science, Feb 2025", genre: "Magazines", tags: "Science", author: "Popular Science Staff", copies: 1 },
+
+            // High-level Programming Books (10 books)
+            { title: "Effective Modern C++", genre: "High-level Programming Books", tags: "C++, Modern", author: "Scott Meyers", copies: 5 },
+            { title: "Java 21 Programming", genre: "High-level Programming Books", tags: "Java, Core", author: "Deepak Evans", copies: 4 },
+            { title: "Python Data Science Handbook", genre: "High-level Programming Books", tags: "Python, DS", author: "Jake VanderPlas", copies: 6 },
+            { title: "Advanced Data Structures and Algorithms in Python", genre: "High-level Programming Books", tags: "DSA, Python", author: "Rajat Singh", copies: 5 },
+            { title: "Full-Stack Web Development with React and Node", genre: "High-level Programming Books", tags: "Web Dev, JS", author: "Ankita Patel", copies: 4 },
+            { title: "Go Programming Language", genre: "High-level Programming Books", tags: "Go, Concurrent", author: "Brian Kernighan", copies: 3 },
+            { title: "Rust Programming Language", genre: "High-level Programming Books", tags: "Rust, Systems", author: "Chandra Davis", copies: 2 },
+            { title: "Scala for the Impatient", genre: "High-level Programming Books", tags: "Scala, FP", author: "Daniella Horstmann", copies: 3 },
+            { title: "Functional Programming in Java", genre: "High-level Programming Books", tags: "Java, FP", author: "Esha S. Luthra", copies: 4 },
+            { title: "Learning C# by Example", genre: "High-level Programming Books", tags: "C#", author: "Farah G. Hall", copies: 5 },
+
+            // Fiction (10 books)
+            { title: "The Lord of the Rings: The Fellowship of the Ring", genre: "Fiction", tags: "Fantasy, Epic", author: "J.R.R. Tolkien", copies: 5 },
+            { title: "Dune", genre: "Fiction", tags: "Sci-Fi, Classic", author: "Frank Herbert", copies: 4 },
+            { title: "The Silent Patient", genre: "Fiction", tags: "Thriller", author: "Alex Michaelides", copies: 6 },
+            { title: "Project Hail Mary", genre: "Fiction", tags: "Sci-Fi", author: "Andy Weir", copies: 5 },
+            { title: "Where the Crawdads Sing", genre: "Fiction", tags: "Mystery", author: "Delia Owens", copies: 4 },
+            { title: "The Martian", genre: "Fiction", tags: "Sci-Fi", author: "Andy Weir", copies: 3 },
+            { title: "Gone Girl", genre: "Fiction", tags: "Thriller", author: "Gillian Flynn", copies: 4 },
+            { title: "The Da Vinci Code", genre: "Fiction", tags: "Mystery", author: "Dan Brown", copies: 5 },
+            { title: "The Alchemist", genre: "Fiction", tags: "Adventure", author: "Paulo Coelho", copies: 4 },
+            { title: "A Game of Thrones", genre: "Fiction", tags: "Fantasy", author: "George R. R. Martin", copies: 6 },
+
+            // Non-fiction (10 books)
+            { title: "Sapiens: A Brief History of Humankind", genre: "Non-fiction", tags: "History, Science", author: "Yuval Noah Harari", copies: 7 },
+            { title: "Educated: A Memoir", genre: "Non-fiction", tags: "Memoir", author: "Tara Westover", copies: 5 },
+            { title: "Siddhartha", genre: "Non-fiction", tags: "Philosophy", author: "Hermann Hesse", copies: 4 },
+            { title: "Deep Work: Rules for Focused Success", genre: "Non-fiction", tags: "Productivity", author: "Cal Newport", copies: 3 },
+            { title: "Atomic Habits", genre: "Non-fiction", tags: "Self-Help", author: "James Clear", copies: 2 },
+            { title: "The 7 Habits of Highly Effective People", genre: "Non-fiction", tags: "Self-Help", author: "Stephen Covey", copies: 6 },
+            { title: "Thinking, Fast and Slow", genre: "Non-fiction", tags: "Psychology", author: "Daniel Kahneman", copies: 3 },
+            { title: "The Power of Habit", genre: "Non-fiction", tags: "Psychology", author: "Charles Duhigg", copies: 5 },
+            { title: "Into Thin Air", genre: "Non-fiction", tags: "Adventure, Memoir", author: "Jon Krakauer", copies: 2 },
+            { title: "Freakonomics", genre: "Non-fiction", tags: "Economics", author: "Steven Levitt", copies: 4 },
+        ];
+
+        const finalBooks = [];
+        const baseCoverUrl = "https://picsum.photos/seed/";
+        const sampleDescriptions = [
+            "A comprehensive guide to modern principles.",
+            "Deep dive into advanced concepts and applications.",
+            "Essential reading for foundational knowledge.",
+            "Exploring the latest trends and future outlook.",
+            "Practical exercises and theoretical framework."
+        ];
+
+        bookData.forEach((data, index) => {
+            const id = index + 1;
+            const totalCopies = data.copies;
+            finalBooks.push({
+                id: id,
+                title: data.title,
+                author: data.author,
+                genre: data.genre,
+                year: 2000 + (id % 25), // Randomize year slightly
+                isbn: `978-1-234567-${String(id).padStart(3, '0')}`,
+                description: data.description || sampleDescriptions[id % sampleDescriptions.length],
+                totalCopies: totalCopies,
+                availableCopies: totalCopies,
+                issuedCopies: 0,
+                language: 'English',
+                tags: data.tags,
+                coverUrl: `${baseCoverUrl}${id + 100}/100/150` // Unique seed for cover image
+            });
+        });
+
+        // Ensure exactly 100 books (Pad with generic, meaningful titles if needed)
+        while (finalBooks.length < count) {
+             const id = finalBooks.length + 1;
+             finalBooks.push({
+                id: id,
+                title: `Computational Logic Primer ${id}`,
+                author: `Professor X. Z. ${id}`,
+                genre: 'Computer Science Engineering',
+                year: 2010,
+                isbn: `978-1-234567-${String(id).padStart(3, '0')}`,
+                description: 'A supplementary text on logic and reasoning.',
+                totalCopies: 3,
+                availableCopies: 3,
+                issuedCopies: 0,
+                language: 'English',
+                tags: 'Logic, Supplemental',
+                coverUrl: `${baseCoverUrl}${id + 200}/100/150`
+            });
+        }
+        
+        return finalBooks.slice(0, count);
+    }
+
+    function initData() {
+        // Only load data if the book storage key is missing
+        if (!localStorage.getItem(STORAGE_KEY_BOOKS) || localStorage.getItem(STORAGE_KEY_BOOKS).includes('Book Title 1')) {
+            const initialBooks = generateMeaningfulBooks(100);
+            localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(initialBooks));
+            document.getElementById('activityFeed').innerHTML += '<li>**New meaningful book list loaded.** Please refresh to ensure all pages use the new data.</li>';
+        }
+
+        if (!localStorage.getItem(STORAGE_KEY_USERS)) {
+            const initialUsers = [
+                { id: 1001, name: 'Spandan Kumar', email: 'spandan@aurorastacks.com', blocked: false, history: [] },
+                { id: 1002, name: 'Asha Singh', email: 'asha@aurorastacks.com', blocked: false, history: [] }
+            ];
+            localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(initialUsers));
+        }
+
+        if (!localStorage.getItem(STORAGE_KEY_ISSUES)) {
+            localStorage.setItem(STORAGE_KEY_ISSUES, JSON.stringify([]));
+        }
+    }
+
+    function loadMetrics() {
+        const books = JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKS) || '[]');
+        const issues = JSON.parse(localStorage.getItem(STORAGE_KEY_ISSUES) || '[]');
+        const users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '[]');
+
+        const totalBooks = books.length;
+        const totalCopies = books.reduce((sum, book) => sum + book.totalCopies, 0);
+        const availableCopies = books.reduce((sum, book) => sum + book.availableCopies, 0);
+        const issuedCopies = issues.filter(i => i.status === 'issued').length;
+        const totalUsers = users.length;
+        const overdueCount = issues.filter(i => i.status === 'issued' && new Date(i.dueDate) < new Date()).length;
+
+        document.getElementById('totalBooksCount').textContent = totalBooks;
+        document.getElementById('totalCopiesCount').textContent = totalCopies;
+        document.getElementById('availableCopiesCount').textContent = availableCopies;
+        document.getElementById('issuedCopiesCount').textContent = issuedCopies;
+        document.getElementById('totalUsersCount').textContent = totalUsers;
+        document.getElementById('overdueCount').textContent = overdueCount;
+    }
+
+    function setupTheme() {
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const currentMode = localStorage.getItem(STORAGE_KEY_MODE) || 'dark';
+
+        if (currentMode === 'light') {
+            document.body.classList.add('light-mode');
+            darkModeToggle.checked = true;
+        }
+
+        darkModeToggle.addEventListener('change', () => {
+            if (darkModeToggle.checked) {
+                document.body.classList.add('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'light');
+            } else {
+                document.body.classList.remove('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'dark');
+            }
+        });
+    }
+
+    function setupKeyboardShortcuts() {
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/') {
+                e.preventDefault();
+                window.location.href = 'books.html';
+            } else if (e.key === 'N' || e.key === 'n') {
+                e.preventDefault();
+                window.location.href = 'add_book.html';
+            } else if (e.key === 'D' || e.key === 'd') {
+                e.preventDefault();
+                const toggle = document.getElementById('darkModeToggle');
+                toggle.checked = !toggle.checked;
+                toggle.dispatchEvent(new Event('change'));
+            }
+        });
+    }
+
+    function setupHammerJS() {
+        const myElement = document.getElementById('main-content');
+        const mc = new Hammer(myElement);
+
+        mc.on("swipeleft", function(ev) {
+            window.location.href = 'books.html';
+        });
+
+        mc.on("swiperight", function(ev) {
+            window.location.href = 'settings.html';
+        });
+    }
+
+    initData();
+    setupTheme();
+    loadMetrics();
+    setupKeyboardShortcuts();
+    setupHammerJS();
+</script>
+</body>
+</html>

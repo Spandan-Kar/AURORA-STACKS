@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuroraStacks Library OS - About</title>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <style>
+        :root {
+            --dark-bg: #111827;
+            --dark-card: rgba(31, 41, 55, 0.7);
+            --dark-text: #e5e7eb;
+            --dark-accent: #3b82f6;
+            --light-bg: #f3f4f6;
+            --light-card: rgba(255, 255, 255, 0.8);
+            --light-text: #1f2937;
+            --light-accent: #10b981;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.18);
+            --shadow-dark: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --blur: 15px;
+            --transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: var(--dark-text);
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1f2937 100%);
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        body.light-mode {
+            color: var(--light-text);
+            background: linear-gradient(135deg, var(--light-bg) 0%, #d1d5db 100%);
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 20px 0 10px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border-radius: 15px;
+            border: var(--glass-border);
+            padding: 25px;
+            box-shadow: var(--shadow-dark);
+            background-color: var(--dark-card);
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        body.light-mode .glass-card {
+            background-color: var(--light-card);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            justify-content: center;
+        }
+
+        .nav-bar a {
+            color: var(--dark-text);
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        body.light-mode .nav-bar a {
+            color: var(--light-text);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-bar a:hover, .nav-bar a.active {
+            background-color: var(--dark-accent);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .lottie-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .random-book-card {
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .random-book-card h3 {
+            color: #84CEEB;
+        }
+
+        .book-details h4 {
+            margin: 5px 0;
+            color: var(--dark-accent);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--dark-accent);
+        }
+
+        body.light-mode input:checked + .slider {
+            background-color: var(--light-accent);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .action-button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--dark-accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        @media (max-width: 800px) {
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+            .lottie-container {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-content">
+    <div class="header">
+        <h1>💡 About AuroraStacks</h1>
+        <label class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="nav-bar glass-card">
+        <a href="index.html">Dashboard</a>
+        <a href="books.html">Manage Books</a>
+        <a href="add_book.html">Add Book</a>
+        <a href="issue.html">Issue/Return</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="users.html">Users</a>
+        <a href="settings.html">Settings</a>
+        <a href="about.html" class="active">About</a>
+    </div>
+
+    <div class="about-grid">
+        <div class="glass-card">
+            <h2>System Information</h2>
+            <p><strong>AuroraStacks Library OS</strong> is a corporate-grade, self-contained library management system built entirely with native web technologies.</p>
+            <p>It is designed to run purely in the browser environment, leveraging **`localStorage`** as its persistence layer, making it completely serverless and highly portable.</p>
+            <p><strong>Version:</strong> 1.0 (Stellar Release)</p>
+            <p><strong>Architecture:</strong> Single Page Application (SPA) simulation across multiple HTML files with Internal CSS/JS/CDNs (Chart.js, Hammer.js, LottiePlayer).</p>
+            <p><strong>Built for:</strong> High-precision inventory management and interactive user experience.</p>
+        </div>
+        <div class="glass-card lottie-container">
+            <lottie-player 
+                autoplay 
+                loop 
+                mode="normal" 
+                src="https://lottie.host/57f12e2c-e58f-431e-9f3b-6385155f9a94/D6jL29P69G.json" 
+                style="width: 100%; height: 100%;">
+            </lottie-player>
+        </div>
+        
+        <div class="glass-card random-book-card full-width">
+            <h2>Random Book Generator</h2>
+            <p style="opacity: 0.8;">Need a recommendation? Let the system choose your next great read.</p>
+            <div id="randomBookOutput" class="book-details">
+                <p>Click the button below to discover a random book from the collection.</p>
+            </div>
+            <button class="action-button" onclick="generateRandomBook()">Generate Random Book</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY_BOOKS = 'aslo_books';
+    const STORAGE_KEY_MODE = 'aslo_mode';
+
+    function getBooks() { return JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKS) || '[]'); }
+
+    function generateRandomBook() {
+        const books = getBooks();
+        const outputDiv = document.getElementById('randomBookOutput');
+
+        if (books.length === 0) {
+            outputDiv.innerHTML = '<p style="color: red;">The library is empty! Please add some books first.</p>';
+            return;
+        }
+
+        const randomIndex = Math.floor(Math.random() * books.length);
+        const randomBook = books[randomIndex];
+
+        outputDiv.innerHTML = `
+            <h4>${randomBook.title}</h4>
+            <p>By: ${randomBook.author}</p>
+            <p>Genre: ${randomBook.genre}</p>
+            <p>Year: ${randomBook.year}</p>
+            <p>Copies Available: ${randomBook.availableCopies} / ${randomBook.totalCopies}</p>
+        `;
+    }
+
+    function setupTheme() {
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const currentMode = localStorage.getItem(STORAGE_KEY_MODE) || 'dark';
+
+        if (currentMode === 'light') {
+            document.body.classList.add('light-mode');
+            darkModeToggle.checked = true;
+        }
+
+        darkModeToggle.addEventListener('change', () => {
+            if (darkModeToggle.checked) {
+                document.body.classList.add('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'light');
+            } else {
+                document.body.classList.remove('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'dark');
+            }
+        });
+    }
+
+    function setupHammerJS() {
+        const myElement = document.getElementById('main-content');
+        const mc = new Hammer(myElement);
+
+        mc.on("swipeleft", function(ev) {
+            window.location.href = 'index.html';
+        });
+
+        mc.on("swiperight", function(ev) {
+            window.location.href = 'settings.html';
+        });
+    }
+
+    setupTheme();
+    setupHammerJS();
+</script>
+</body>
+</html>

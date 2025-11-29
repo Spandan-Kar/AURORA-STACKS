@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuroraStacks Library OS - Issue/Return</title>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <style>
+        :root {
+            --dark-bg: #1a1a2e;
+            --dark-card: rgba(46, 39, 66, 0.7);
+            --dark-text: #e0e0e0;
+            --dark-accent: #e94560;
+            --light-bg: #f5f7fa;
+            --light-card: rgba(255, 255, 255, 0.6);
+            --light-text: #1a1a2e;
+            --light-accent: #3b5998;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.18);
+            --shadow-dark: 0 4px 30px rgba(0, 0, 0, 0.5);
+            --blur: 10px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: var(--dark-text);
+            background: linear-gradient(135deg, #1a1a2e 0%, #3a325d 100%);
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        body.light-mode {
+            color: var(--light-text);
+            background: linear-gradient(135deg, #e0e7ff 0%, #c4d7e0 100%);
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border-radius: 15px;
+            border: var(--glass-border);
+            padding: 25px;
+            box-shadow: var(--shadow-dark);
+            background-color: var(--dark-card);
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        body.light-mode .glass-card {
+            background-color: var(--light-card);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .nav-bar a {
+            color: var(--dark-text);
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        body.light-mode .nav-bar a {
+            color: var(--light-text);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-bar a:hover, .nav-bar a.active {
+            background-color: var(--dark-accent);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .issue-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .form-control, .user-search-container {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        input, select, button {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--dark-text);
+            font-size: 1em;
+            transition: var(--transition);
+        }
+
+        body.light-mode input, body.light-mode select {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--light-text);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 5px var(--dark-accent);
+        }
+
+        button.action-btn {
+            background-color: #4CAF50;
+            margin-top: 10px;
+        }
+
+        button.action-btn:hover {
+            background-color: #66BB6A;
+            transform: translateY(-2px);
+        }
+
+        #returnButton {
+            background-color: #FF9800;
+        }
+
+        #returnButton:hover {
+            background-color: #FFB74D;
+        }
+
+        .user-info-card {
+            border-left: 5px solid var(--dark-accent);
+            padding-left: 15px;
+        }
+
+        .user-info-card h3 {
+            color: var(--dark-accent);
+        }
+
+        .overdue-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .overdue-list li {
+            background-color: rgba(255, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            border-left: 3px solid red;
+        }
+
+        .overdue-warning {
+            color: red;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .toggle-switch {
+            /* Same as index.html */
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            /* Same as index.html */
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            /* Same as index.html */
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            /* Same as index.html */
+            background-color: var(--dark-accent);
+        }
+
+        body.light-mode input:checked + .slider {
+            /* Same as index.html */
+            background-color: var(--light-accent);
+        }
+
+        input:checked + .slider:before {
+            /* Same as index.html */
+            transform: translateX(26px);
+        }
+
+        @media (max-width: 800px) {
+            .issue-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-content">
+    <div class="header">
+        <h1>🔄 Issue & Return Books</h1>
+        <label class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="nav-bar glass-card">
+        <a href="index.html">Dashboard</a>
+        <a href="books.html">Manage Books</a>
+        <a href="add_book.html">Add Book</a>
+        <a href="issue.html" class="active">Issue/Return</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="users.html">Users</a>
+        <a href="settings.html">Settings</a>
+    </div>
+
+    <div class="issue-container">
+        <div class="glass-card">
+            <h2>User & Action</h2>
+            <div class="user-search-container">
+                <label for="userIdInput">User ID or Name</label>
+                <input type="text" id="userIdInput" placeholder="Enter User ID or Name">
+                <button onclick="searchUser()">Search User</button>
+            </div>
+            <div id="userInfo" class="user-info-card" style="display: none;">
+                <h3 id="userNameDisplay"></h3>
+                <p>ID: <span id="userIdDisplay"></span></p>
+                <p>Email: <span id="userEmailDisplay"></span></p>
+                <div id="userStatus" class="overdue-warning"></div>
+            </div>
+
+            <hr style="margin: 20px 0; border-color: rgba(255, 255, 255, 0.1);">
+
+            <h2>Issue Book</h2>
+            <div class="form-control">
+                <label for="bookIssueId">Book ID or Title</label>
+                <input type="text" id="bookIssueId" placeholder="Enter Book ID or Title">
+                <select id="availableCopiesSelect" style="display: none;"></select>
+                <input type="date" id="dueDate" title="Due Date" required>
+            </div>
+            <button id="issueButton" class="action-btn" onclick="issueBook()" disabled>Issue Book</button>
+        </div>
+
+        <div class="glass-card">
+            <h2>Currently Borrowed & Overdue</h2>
+            <div id="borrowedBooksList">
+                <p style="opacity: 0.7;">Search a user to see their borrowed books.</p>
+            </div>
+
+            <hr style="margin: 20px 0; border-color: rgba(255, 255, 255, 0.1);">
+
+            <h2>Return Book</h2>
+            <div class="form-control">
+                <label for="bookReturnId">Book ID to Return</label>
+                <input type="number" id="bookReturnId" placeholder="Enter Book ID">
+            </div>
+            <button id="returnButton" class="action-btn" onclick="returnBook()" disabled>Return Book</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY_BOOKS = 'aslo_books';
+    const STORAGE_KEY_USERS = 'aslo_users';
+    const STORAGE_KEY_ISSUES = 'aslo_issues';
+    const STORAGE_KEY_MODE = 'aslo_mode';
+    let currentUserId = null;
+
+    function getBooks() { return JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKS) || '[]'); }
+    function setBooks(books) { localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(books)); }
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_KEY_USERS) || '[]'); }
+    function setUsers(users) { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users)); }
+    function getIssues() { return JSON.parse(localStorage.getItem(STORAGE_KEY_ISSUES) || '[]'); }
+    function setIssues(issues) { localStorage.setItem(STORAGE_KEY_ISSUES, JSON.stringify(issues)); }
+
+    function formatDate(dateString) {
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        return new Date(dateString).toLocaleDateString(undefined, options);
+    }
+
+    function searchUser() {
+        const input = document.getElementById('userIdInput').value.trim();
+        const users = getUsers();
+        let user;
+
+        if (!isNaN(parseInt(input))) {
+            user = users.find(u => u.id === parseInt(input));
+        } else {
+            user = users.find(u => u.name.toLowerCase().includes(input.toLowerCase()));
+        }
+
+        const userInfo = document.getElementById('userInfo');
+        const userStatus = document.getElementById('userStatus');
+        const issueButton = document.getElementById('issueButton');
+        
+        if (user) {
+            currentUserId = user.id;
+            const issues = getIssues().filter(i => i.userId === user.id && i.status === 'issued');
+            const overdueBooks = issues.filter(i => new Date(i.dueDate) < new Date());
+
+            document.getElementById('userNameDisplay').textContent = user.name;
+            document.getElementById('userIdDisplay').textContent = user.id;
+            document.getElementById('userEmailDisplay').textContent = user.email;
+            userInfo.style.display = 'block';
+
+            if (user.blocked || overdueBooks.length > 0) {
+                userStatus.textContent = `🚨 User ${user.blocked ? 'BLOCKED' : 'has overdue books'}. Cannot issue.`;
+                userStatus.style.color = 'red';
+                issueButton.disabled = true;
+            } else {
+                userStatus.textContent = 'User is in good standing.';
+                userStatus.style.color = '#4CAF50';
+                issueButton.disabled = false;
+            }
+            renderBorrowedBooks(user.id, issues);
+            document.getElementById('returnButton').disabled = issues.length === 0;
+
+        } else {
+            currentUserId = null;
+            userInfo.style.display = 'none';
+            document.getElementById('borrowedBooksList').innerHTML = '<p style="opacity: 0.7;">User not found. Try ID or Name.</p>';
+            issueButton.disabled = true;
+            document.getElementById('returnButton').disabled = true;
+        }
+    }
+
+    function renderBorrowedBooks(userId, userIssues) {
+        const listElement = document.getElementById('borrowedBooksList');
+        listElement.innerHTML = '';
+        
+        const books = getBooks();
+        
+        if (userIssues.length === 0) {
+            listElement.innerHTML = '<p style="opacity: 0.7;">No books currently borrowed.</p>';
+            return;
+        }
+
+        const ul = document.createElement('ul');
+        ul.className = 'overdue-list';
+        userIssues.forEach(issue => {
+            const book = books.find(b => b.id === issue.bookId);
+            if (!book) return;
+
+            const li = document.createElement('li');
+            const isOverdue = new Date(issue.dueDate) < new Date();
+            
+            li.innerHTML = `
+                <strong>${book.title}</strong> by ${book.author} (ID: ${book.id})<br>
+                Due: ${formatDate(issue.dueDate)} 
+                ${isOverdue ? '<span style="color:red; font-weight:bold;">(OVERDUE!)</span>' : ''}
+            `;
+            if (isOverdue) {
+                li.style.backgroundColor = 'rgba(255, 0, 0, 0.1)';
+            }
+            ul.appendChild(li);
+        });
+        listElement.appendChild(ul);
+    }
+
+
+    function issueBook() {
+        if (!currentUserId || document.getElementById('issueButton').disabled) {
+            alert('Cannot issue: User not selected or is blocked/overdue.');
+            return;
+        }
+
+        const bookInput = document.getElementById('bookIssueId').value.trim();
+        const dueDate = document.getElementById('dueDate').value;
+        const books = getBooks();
+        let book;
+
+        if (!isNaN(parseInt(bookInput))) {
+            book = books.find(b => b.id === parseInt(bookInput));
+        } else {
+            book = books.find(b => b.title.toLowerCase().includes(bookInput.toLowerCase()));
+        }
+
+        if (!book) {
+            alert('Book not found.');
+            return;
+        }
+        
+        if (!dueDate) {
+            alert('Please select a due date.');
+            return;
+        }
+
+        if (book.availableCopies <= 0) {
+            alert(`Book '${book.title}' is currently unavailable. All ${book.totalCopies} copies are issued.`);
+            return;
+        }
+
+        // Update Book Inventory
+        book.availableCopies -= 1;
+        book.issuedCopies += 1;
+        setBooks(books);
+
+        // Record Issue
+        const issues = getIssues();
+        const newIssue = {
+            issueId: Date.now(),
+            userId: currentUserId,
+            bookId: book.id,
+            issueDate: new Date().toISOString().split('T')[0],
+            dueDate: dueDate,
+            status: 'issued'
+        };
+        issues.push(newIssue);
+        setIssues(issues);
+
+        // Update User History (Optional, but good practice)
+        const users = getUsers();
+        const user = users.find(u => u.id === currentUserId);
+        user.history.push(newIssue);
+        setUsers(users);
+
+        alert(`Successfully issued '${book.title}' to User ID ${currentUserId}. Due date: ${formatDate(dueDate)}`);
+        searchUser();
+    }
+
+    function returnBook() {
+        const bookIdInput = parseInt(document.getElementById('bookReturnId').value.trim());
+        if (isNaN(bookIdInput)) {
+            alert('Please enter a valid Book ID.');
+            return;
+        }
+
+        const books = getBooks();
+        const book = books.find(b => b.id === bookIdInput);
+        if (!book) {
+            alert('Book not found in inventory.');
+            return;
+        }
+
+        const issues = getIssues();
+        const activeIssueIndex = issues.findIndex(i => i.bookId === bookIdInput && i.status === 'issued');
+
+        if (activeIssueIndex === -1) {
+            alert(`Book ID ${bookIdInput} is not currently marked as issued.`);
+            return;
+        }
+
+        const returnedIssue = issues[activeIssueIndex];
+        returnedIssue.status = 'returned';
+        returnedIssue.returnDate = new Date().toISOString().split('T')[0];
+        setIssues(issues);
+
+        // Update Book Inventory
+        book.availableCopies += 1;
+        book.issuedCopies -= 1;
+        setBooks(books);
+
+        // Overdue check for user block logic (simplified)
+        const isOverdue = new Date(returnedIssue.dueDate) < new Date();
+        if (isOverdue) {
+            alert(`Book was overdue! The user (ID: ${returnedIssue.userId}) might be blocked or fined.`);
+            // Implement actual user block/unblock logic here
+        }
+
+        alert(`Successfully returned '${book.title}'. Inventory updated.`);
+        searchUser(); 
+    }
+
+    function setupTheme() {
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const currentMode = localStorage.getItem(STORAGE_KEY_MODE) || 'dark';
+
+        if (currentMode === 'light') {
+            document.body.classList.add('light-mode');
+            darkModeToggle.checked = true;
+        }
+
+        darkModeToggle.addEventListener('change', () => {
+            if (darkModeToggle.checked) {
+                document.body.classList.add('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'light');
+            } else {
+                document.body.classList.remove('light-mode');
+                localStorage.setItem(STORAGE_KEY_MODE, 'dark');
+            }
+        });
+    }
+
+    function setupHammerJS() {
+        const myElement = document.getElementById('main-content');
+        const mc = new Hammer(myElement);
+
+        mc.on("swipeleft", function(ev) {
+            window.location.href = 'analytics.html';
+        });
+
+        mc.on("swiperight", function(ev) {
+            window.location.href = 'add_book.html';
+        });
+    }
+
+    // Set default due date to 14 days from today
+    function setDefaultDueDate() {
+        const today = new Date();
+        const dueDate = new Date();
+        dueDate.setDate(today.getDate() + 14);
+        document.getElementById('dueDate').value = dueDate.toISOString().split('T')[0];
+    }
+
+    setupTheme();
+    setDefaultDueDate();
+    setupHammerJS();
+</script>
+</body>
+</html>
